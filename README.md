@@ -1,3 +1,77 @@
+# Freight platform for Brightwave Electronics (SHP03)
+
+My version of the course's freight analytics platform, built in my own Google Cloud project for the launch customer **Brightwave Electronics**. Brightwave flies new devices by air for launch days announced months ahead, so a late flight has to be caught fast.
+
+| Target | Value | Where I check it |
+|---|---|---|
+| Freshness | 5 minutes | [Session 7 measurements](docs/dataflow.md), freshness alert below |
+| Reliability | 98% on time on every lane | [docs/metrics.md](docs/metrics.md): all three lanes 100% |
+| Budget | $35 per month | [docs/cost-estimate.md](docs/cost-estimate.md), budget alert below |
+
+## Architecture
+
+Brightwave ships only by air, on three lanes (PVG → ORD, DXB → FRA, SIN → LHR). Its platform is a Lambda architecture: a speed layer for live shipment events, and a daily batch layer for rates, bookings and schedules ([ADR 001](docs/adr/001-processing-pattern.md)).
+
+```mermaid
+flowchart LR
+  subgraph speed["Speed layer: live, 5-minute freshness"]
+    air["Airline webhook"] --> ae["App Engine<br/>checks each event"] --> ps["Pub/Sub<br/>air-events"] --> sub["BigQuery subscription"] --> live["BigQuery<br/>air_events_raw / live views"] --> ops["Ops view"]
+  end
+  subgraph batch["Batch layer: daily"]
+    files["Rate, booking and<br/>schedule files"] --> gcs["Cloud Storage<br/>raw bucket"] --> bq["BigQuery<br/>freight dataset"] --> exec["Exec view<br/>reliability per lane"]
+  end
+  ps -.-> alert["Cloud Monitoring<br/>freshness alert"]
+```
+
+The full design, with what I removed from the course reference and why, is in [docs/architecture/platform.md](docs/architecture/platform.md).
+
+In the workshops I also built the ocean side of the platform: Kafka on GKE, a Dataflow streaming pipeline and a Spark batch job on Dataproc. Brightwave doesn't need it, because it has no ocean shipments, and it would cost about $185 a month against a $35 budget ([cost estimate](docs/cost-estimate.md)). I keep it switched off, and document it below for ocean shippers.
+
+## How I hear that it has stopped being fresh
+
+If air events stop being read, Cloud Monitoring emails me when the oldest unread event in the `air-events-dataflow` subscription is older than **3 minutes**, two minutes before Brightwave's 5-minute freshness target breaks. A budget alert emails me at 50% and 90% of $35 a month, and when spend is on track to pass it. Both are in `sessions/10-production-readiness-and-project-lab/starter`. I tested the freshness alert: it fired when an unread test event reached 258 seconds.
+
+## Deploy it from scratch
+
+Everything is in Terraform except where noted. Each folder needs its own `terraform.tfvars` (copy `terraform.tfvars.example` and set `project_id`).
+
+**Brightwave's platform (air only), in this order:**
+
+1. `sessions/01-cloud-architecture-and-gcp-fundamentals/starter`: `terraform apply` creates the raw bucket.
+2. `sessions/02-storing-data-in-the-cloud/starter`: `terraform apply` creates the `freight` dataset and batch tables, then `./load.sh` loads the daily files.
+3. `sessions/06-pub-sub-and-app-engine/starter`: `terraform apply` creates the `air-events` topic, the dead-letter topic and the BigQuery subscription. Then, by hand once: `gcloud app create --region=europe-west3` (an App Engine app can't be created twice or moved, so I keep it out of Terraform), and `gcloud app deploy` from `starter/app` for the webhook.
+4. `sessions/10-production-readiness-and-project-lab/starter`: `terraform apply` creates the freshness alert, the dashboard and the budget.
+
+**The ocean side (optional, not used by Brightwave):**
+
+5. `sessions/04-docker-and-kubernetes-on-gke/starter`: `terraform apply` for the GKE cluster and Artifact Registry, then build and push the generator image.
+6. `sessions/05-kafka-on-gke/starter`: `./install-strimzi.sh`, then `kubectl apply` the Kafka cluster, topic and producer.
+7. `sessions/07-dataflow/starter`: `terraform apply`, `kafka/open-kafka-to-vpc.sh`, then `pipeline/run-on-dataflow.sh`.
+8. `sessions/08-spark-on-dataproc/starter`: `terraform apply`, create the Dataproc cluster, then `./run-batch.sh`.
+
+CI on GitHub Actions checks every push and pull request: Terraform formatting and validation, and the Python tests ([ci.yml](.github/workflows/ci.yml)).
+
+## Switch it off
+
+The air path scales to zero on its own: App Engine, Pub/Sub and BigQuery cost nothing when no events arrive. For the ocean side:
+
+```bash
+gcloud dataflow jobs drain <job-id> --region europe-west3
+gcloud dataproc clusters delete freight-spark --region europe-west3
+cd sessions/04-docker-and-kubernetes-on-gke/starter && terraform apply -var node_count=0
+gcloud compute instances list        # should be empty
+```
+
+## Documents
+
+- [ADR 001: Lambda architecture](docs/adr/001-processing-pattern.md)
+- [Architecture](docs/architecture/platform.md) · [Reliability per lane](docs/metrics.md) · [Cost estimate](docs/cost-estimate.md)
+- Workshop write-ups: [Kubernetes](docs/kubernetes.md) · [Kafka](docs/kafka.md) · [Pub/Sub](docs/pubsub.md) · [Dataflow](docs/dataflow.md) · [Lambda vs Kappa](docs/lambda-vs-kappa.md) · [Week 3 and the lakehouse](docs/week-3.md)
+
+---
+
+*Below: the course README this fork started from.*
+
 # Cloud Computing and Data Architectures — SRH Hamburg, Winter 2026
 
 Over five weeks you build a freight-analytics data platform on Google Cloud, layer by layer, then redesign it and defend it at an architecture board.
