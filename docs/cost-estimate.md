@@ -53,3 +53,7 @@ A production platform runs all 730 hours of the month. Estimates in dollars, bas
 - **Full platform:** about $185 a month, roughly five times Brightwave's $35 budget. The GKE node and the Dataflow worker alone cost about $176.
 - **Air-only platform:** under $1 a month, well inside the budget, and it still meets the 5-minute freshness target, because the BigQuery subscription writes each event within seconds (ADR 001).
 - **What I would cut first:** the GKE node with Kafka and the Dataflow job. Brightwave ships only by air, so it loses nothing it uses. Kafka and Dataflow stay in the platform design for ocean shippers, where they belong on their own budget.
+
+## The budget alert fired
+
+On 9 December the budget emailed me that "My Billing Account" is expected to reach 100% of the €35 budget by the end of December. Spend without credits was already €25.77 by 9 December, mostly the GKE node that ran idle until 2 December. It confirms the estimate above: the full workshop platform costs more than Brightwave pays, and the air-only platform is the one that fits.
