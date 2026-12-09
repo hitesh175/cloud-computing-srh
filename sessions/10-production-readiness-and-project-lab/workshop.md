@@ -52,7 +52,13 @@ git commit --allow-empty -m "Run CI" && git push origin main
 
 Open **Actions** and watch the run. It takes about a minute. Both jobs should go green.
 
-If **python** is red, read the failing test's name. Most often it's a session 7 TODO you didn't finish, or finished but never committed. That's CI doing its job: fix it, run `python -m pytest tests -q` in `sessions/07-dataflow/starter/pipeline`, commit and push.
+If **python** is red, read the failing test's name. Most often it's a session 7 TODO you didn't finish, or finished but never committed. That's CI doing its job: fix it, then check it in Cloud Shell before you commit and push:
+
+```bash
+source ~/beam/bin/activate              # pytest is in the environment from session 7
+cd ~/cloud-computing-srh/sessions/07-dataflow/starter/pipeline
+python -m pytest tests -q
+```
 
 **Now break it on purpose,** the way changes reach `main` in a real team: on a branch, through a pull request.
 
