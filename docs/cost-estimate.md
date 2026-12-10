@@ -57,3 +57,35 @@ A production platform runs all 730 hours of the month. Estimates in dollars, bas
 ## The budget alert fired
 
 On 9 December the budget emailed me that "My Billing Account" is expected to reach 100% of the €35 budget by the end of December. Spend without credits was already €25.77 by 9 December, mostly the GKE node that ran idle until 2 December. It confirms the estimate above: the full workshop platform costs more than Brightwave pays, and the air-only platform is the one that fits.
+
+## Cost at 25 shippers
+
+Estimates in dollars for a full month of the redesigned air platform (see docs/architecture/v2.svg), serving 25 shippers with about four times today's events. Brightwave's $35 is now the average each shipper may cost.
+
+Every part of the redesign scales to zero or charges per use, so there is no always-on node like the GKE node that dominated my real spend.
+
+| Part | Shared or per shipper | Per month, all 25 | Per shipper |
+|---|---|---|---|
+| App Engine webhook, one instance kept warm for the 99.5% target | Shared | about $10 | $0.40 |
+| Pub/Sub, air-events and launch-events topics | Shared | $0 (well inside the free 10 GiB) | $0 |
+| Cloud Run: shipper API and launch notifier | Shared | about $2 | $0.08 |
+| API Gateway, one key and quota per shipper | Shared | $0 (inside 2 million free calls) | $0 |
+| BigQuery queries: ops views, API reads, daily benchmark, scheduled exec table | Per shipper | about $5 | $0.20 |
+| BigQuery storage, shared events table clustered by shipper_id | Per shipper | under $1 | under $0.04 |
+| Raw archive, dual-region bucket with turbo replication, one folder per shipper | Per shipper | about $1.25 | $0.05 |
+| Monitoring alerts, logging, budget | Shared | about $2 | $0.08 |
+| Dev and staging environments, same services, mostly idle | Shared | about $5 | $0.20 |
+| Terraform state bucket, GitHub Actions | Shared | $0 | $0 |
+| **Total** | | **about $26** | **about $1.05** |
+
+Free tiers apply once per billing account, so they cover a lot at this volume. Without any free tier the total is roughly $60 a month, about $2.40 per shipper. Either way it is far below the $35 average.
+
+### The 26th shipper
+
+A new shipper adds only its own storage, archive and queries: about $0.25 a month, plus about an hour of work to add its shipper_id to Terraform, which creates its row access policy and API key (ADR 006). The shared parts do not grow until volume is many times higher.
+
+### What would break the budget
+
+- **Ocean shippers on Kafka.** If the company keeps Kafka for ocean shippers, "staying up" means a regional GKE cluster with a node in each of three zones: about $375 for the nodes, about $73 for the regional cluster fee (the free tier only covers a zonal one) and about $51 for the Dataflow worker, so about $500 a month. Split 25 ways that is about $20 per shipper, still under $35, but Brightwave would be paying for a cluster it never uses. That is why the air path stays on its own managed services.
+- **Brightwave launches.** 20 times normal air traffic for 48 hours adds Pub/Sub messages and Cloud Run calls, a few cents per launch, because nothing has to be sized in advance.
+- **An idle node again.** The real risk is the one I already had: something left running. The budget alert stays, set to 25 x $35.
