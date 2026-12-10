@@ -8,6 +8,12 @@ My version of the course's freight analytics platform, built in my own Google Cl
 | Reliability | 98% on time on every lane | [docs/metrics.md](docs/metrics.md): all three lanes 100% |
 | Budget | $35 per month | [docs/cost-estimate.md](docs/cost-estimate.md), budget alert below |
 
+## Redesign for 25 shippers
+
+![Version 2](docs/architecture/v2.svg)
+
+Impact: [docs/redesign/impact.md](docs/redesign/impact.md) · Migration: [docs/redesign/migration-plan.md](docs/redesign/migration-plan.md) · ADR 006: [docs/adr/006-multi-tenancy-shared-table.md](docs/adr/006-multi-tenancy-shared-table.md)
+
 ## Architecture
 
 Brightwave ships only by air, on three lanes (PVG → ORD, DXB → FRA, SIN → LHR). Its platform is a Lambda architecture: a speed layer for live shipment events, and a daily batch layer for rates, bookings and schedules ([ADR 001](docs/adr/001-processing-pattern.md)).
