@@ -1,6 +1,6 @@
 # Freight platform for Brightwave Electronics (SHP03)
 
-My version of the course's freight analytics platform, built in my own Google Cloud project for the launch customer **Brightwave Electronics**. Brightwave flies new devices by air for launch days announced months ahead, so a late flight has to be caught fast.
+My version of the course's freight analytics platform, built in my own Google Cloud project for the launch customer Brightwave Electronics. Brightwave flies new devices by air for launch days announced months ahead, so a late flight has to be caught fast.
 
 | Target | Value | Where I check it |
 |---|---|---|
@@ -35,20 +35,20 @@ In the workshops I also built the ocean side of the platform: Kafka on GKE, a Da
 
 ## How I hear that it has stopped being fresh
 
-If air events stop being read, Cloud Monitoring emails me when the oldest unread event in the `air-events-dataflow` subscription is older than **3 minutes**, two minutes before Brightwave's 5-minute freshness target breaks. A budget alert emails me at 50% and 90% of $35 a month, and when spend is on track to pass it. Both are in `sessions/10-production-readiness-and-project-lab/starter`. I tested the freshness alert: it fired when an unread test event reached 258 seconds.
+If air events stop being read, Cloud Monitoring emails me when the oldest unread event in the `air-events-dataflow` subscription is older than 3 minutes, two minutes before Brightwave's 5-minute freshness target breaks. A budget alert emails me at 50% and 90% of $35 a month, and when spend is on track to pass it. Both are in `sessions/10-production-readiness-and-project-lab/starter`. I tested the freshness alert: it fired when an unread test event reached 258 seconds.
 
 ## Deploy it from scratch
 
 Everything is in Terraform except where noted. Each folder needs its own `terraform.tfvars` (copy `terraform.tfvars.example` and set `project_id`).
 
-**Brightwave's platform (air only), in this order:**
+### Brightwave's platform (air only), in this order
 
 1. `sessions/01-cloud-architecture-and-gcp-fundamentals/starter`: `terraform apply` creates the raw bucket.
 2. `sessions/02-storing-data-in-the-cloud/starter`: `terraform apply` creates the `freight` dataset and batch tables, then `./load.sh` loads the daily files.
 3. `sessions/06-pub-sub-and-app-engine/starter`: `terraform apply` creates the `air-events` topic, the dead-letter topic and the BigQuery subscription. Then, by hand once: `gcloud app create --region=europe-west3` (an App Engine app can't be created twice or moved, so I keep it out of Terraform), and `gcloud app deploy` from `starter/app` for the webhook.
 4. `sessions/10-production-readiness-and-project-lab/starter`: `terraform apply` creates the freshness alert, the dashboard and the budget.
 
-**The ocean side (optional, not used by Brightwave):**
+### The ocean side (optional, not used by Brightwave)
 
 5. `sessions/04-docker-and-kubernetes-on-gke/starter`: `terraform apply` for the GKE cluster and Artifact Registry, then build and push the generator image.
 6. `sessions/05-kafka-on-gke/starter`: `./install-strimzi.sh`, then `kubectl apply` the Kafka cluster, topic and producer.
@@ -70,7 +70,8 @@ gcloud compute instances list        # should be empty
 
 ## Documents
 
-- ADRs: [001 Lambda architecture](docs/adr/001-processing-pattern.md) · [002 Pub/Sub, not Kafka](docs/adr/002-pubsub-not-kafka.md) · [003 BigQuery subscription, not Dataflow](docs/adr/003-bigquery-subscription-not-dataflow.md) · [004 Exec table in BigQuery](docs/adr/004-exec-table-in-bigquery.md) · [005 BigQuery, not a lakehouse](docs/adr/005-bigquery-not-lakehouse.md)
+- ADRs: [001 Lambda architecture](docs/adr/001-processing-pattern.md) · [002 Pub/Sub, not Kafka](docs/adr/002-pubsub-not-kafka.md) · [003 BigQuery subscription, not Dataflow](docs/adr/003-bigquery-subscription-not-dataflow.md) · [004 Exec table in BigQuery](docs/adr/004-exec-table-in-bigquery.md) · [005 BigQuery, not a lakehouse](docs/adr/005-bigquery-not-lakehouse.md) · [006 One shared table for 25 shippers](docs/adr/006-multi-tenancy-shared-table.md)
+- Redesign: [v2 diagram](docs/architecture/v2.svg) · [Impact](docs/redesign/impact.md) · [Migration plan](docs/redesign/migration-plan.md)
 - [Architecture](docs/architecture/platform.md) · [Reliability per lane](docs/metrics.md) · [Cost estimate](docs/cost-estimate.md)
 - Workshop write-ups: [Kubernetes](docs/kubernetes.md) · [Kafka](docs/kafka.md) · [Pub/Sub](docs/pubsub.md) · [Dataflow](docs/dataflow.md) · [Lambda vs Kappa](docs/lambda-vs-kappa.md) · [Week 3 and the lakehouse](docs/week-3.md)
 
