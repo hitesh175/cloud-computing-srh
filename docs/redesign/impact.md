@@ -17,10 +17,10 @@ Launch customer: Brightwave Electronics (SHP03), air only, lanes PVG-ORD, DXB-FR
 
 ## Where the requirements pull against each other
 
-- **Delete within 30 days, against a raw archive I have never changed.** The archive is what lets me rebuild anything, so I don't want to lose it. Decision: from now on the archive is written into one folder per shipper, so deleting a shipper means deleting one folder plus its rows in BigQuery (DELETE WHERE shipper_id = ...). Pub/Sub keeps messages for 7 days and then drops them, so it needs nothing. Old files written before the change are rewritten once, split by shipper, during the migration.
-- **A market benchmark, against "no shipper may learn anything about another".** With two shippers on a lane, an average tells each one exactly what the other got. Decision: show a lane only when at least 5 shippers use it and none has more than 40% of its shipments. Brightwave may see "not enough data" on some lanes at first.
-- **Secret launch shipments, against "anyone can be on call".** On call needs to see what is broken. Decision: break-glass access, limited to the incident and logged, and Brightwave is told afterwards who looked.
-- **20x launch bursts and a 2 minute alert, against the same $35 budget.** Decision: only services that scale to zero (Pub/Sub, Cloud Run, BigQuery), so a burst costs per message and nothing sits idle waiting for the next launch.
+- Delete within 30 days, against a raw archive I have never changed. The archive is what lets me rebuild anything, so I don't want to lose it. Decision: from now on the archive is written into one folder per shipper, so deleting a shipper means deleting one folder plus its rows in BigQuery (DELETE WHERE shipper_id = ...). Pub/Sub keeps messages for 7 days and then drops them, so it needs nothing. Old files written before the change are rewritten once, split by shipper, during the migration.
+- A market benchmark, against "no shipper may learn anything about another". With two shippers on a lane, an average tells each one exactly what the other got. Decision: show a lane only when at least 5 shippers use it and none has more than 40% of its shipments. Brightwave may see "not enough data" on some lanes at first.
+- Secret launch shipments, against "anyone can be on call". On call needs to see what is broken. Decision: break-glass access, limited to the incident and logged, and Brightwave is told afterwards who looked.
+- 20x launch bursts and a 2 minute alert, against the same $35 budget. Decision: only services that scale to zero (Pub/Sub, Cloud Run, BigQuery), so a burst costs per message and nothing sits idle waiting for the next launch.
 
 ## What I assumed
 

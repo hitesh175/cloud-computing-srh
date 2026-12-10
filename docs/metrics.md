@@ -1,6 +1,6 @@
 # Delay per lane: Brightwave Electronics (SHP03)
 
-Reliability target: **98% on time** (no more than 24 hours late) on every lane.
+Reliability target: 98% on time (no more than 24 hours late) on every lane.
 Source: `starter/delay_per_lane.sql` on `freight.bookings` joined to `freight.schedules`, October 2026.
 
 | Lane | Trade lane | Shipments | Avg delay (h) | On time (%) | Target (%) | Meets target? |
