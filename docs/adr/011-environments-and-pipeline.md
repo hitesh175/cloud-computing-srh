@@ -6,7 +6,7 @@ Proposed
 Date: 2026-12-10
 
 ## Context
-Launch customer: Brightwave Electronics (SHP03). $35 per shipper per month on average.
+Launch customer: Brightwave Electronics (SHP03). $60 per shipper per month on average ($1,500 for all 25).
 
 Five engineers join. The brief asks for somewhere to test before production, no hand changes to production, Terraform included, and anyone able to handle an alert at 3 a.m.
 
@@ -23,7 +23,7 @@ We chose **option 2**. State goes in a versioned bucket with locking, so two eng
 Every alert links to a short runbook in the repo: what it means, what to check first, how to undo the last change. The freshness alert from session 10 already exists, so its runbook is the first one written.
 
 ## Consequences
-- **Cost:** about $5 a month for dev and staging, because everything in them scales to zero.
+- **Cost:** about $10 a month for dev and staging at list price, because everything in them scales to zero.
 - **Freshness:** no effect.
 - **Complexity:** three sets of variables, a service account for the pipeline, and runbooks to keep current.
 - **What gets harder:** a quick fix in production now takes a pull request and an approval. That is slower at 3 a.m., which is why the runbook has to say how to roll back the last deploy.

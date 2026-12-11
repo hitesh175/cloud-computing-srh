@@ -2,7 +2,7 @@
 
 Adapted from the course reference platform (`architecture/README.md`) for our launch customer, Brightwave Electronics.
 
-Targets: freshness 5 minutes · reliability 98% on time on every lane · budget $35 per month
+Targets: freshness 5 minutes · reliability 98% on time on every lane · budget $120 per month (was $35)
 Legend: LIVE = must meet the 5-minute freshness target · BATCH = runs on a daily schedule · dashed = removed from the reference · thick border = added
 
 ```mermaid
@@ -35,7 +35,7 @@ flowchart LR
 ## Changes from the reference
 
 - I added a late-flight alert. Brightwave flies devices for launch days announced months ahead, and a missed one makes the news. A scheduled BigQuery query checks the live table every 5 minutes and alerts ops when a flight's actual time slips past its plan.
-- I removed Kafka. Three air lanes produce a small event volume that Pub/Sub alone can handle. Running a Kafka cluster as well would not fit a $35 per month budget.
+- I removed Kafka. Three air lanes produce a small event volume that Pub/Sub alone can handle. Running a Kafka cluster as well would not fit Brightwave's budget ($35, now $120): one node alone is about $125 a month.
 - I removed Dataflow. An always-on streaming worker costs about $51 per month, over the whole budget (see the cost check in ADR 001). A Pub/Sub BigQuery subscription writes events straight into the live table for under a cent a month, and still meets the 5-minute target.
 - I removed Dataproc. The batch data is about 2 MB a month. BigQuery SQL can do the transformations for far less than a Spark cluster.
 

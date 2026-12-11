@@ -6,7 +6,7 @@ Proposed
 Date: 2026-12-10
 
 ## Context
-Launch customer: Brightwave Electronics (SHP03). Freshness 5 minutes, 98% on time on every lane, $35 per shipper per month on average.
+Launch customer: Brightwave Electronics (SHP03). Freshness 5 minutes, 98% on time on every lane, $60 per shipper per month on average ($1,500 for all 25).
 
 The evolution brief promises shippers the ops view 99.5% of every month, which is under four hours of downtime. One zone going down must not take the platform down, and losing a whole region may cost at most one hour of data.
 

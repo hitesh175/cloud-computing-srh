@@ -51,4 +51,6 @@ Rough monthly estimate, box by box, from Google Cloud's published prices (Novemb
 
 **What we would change:** replace Dataflow with a **Pub/Sub BigQuery subscription**, which writes events straight into the live table. It is billed at $50 per TiB of throughput, so Brightwave's few MB a month cost under a cent, and there are no BigQuery ingestion charges. The new total is **under $1 per month**, well inside the budget. Events still reach BigQuery within seconds, so the 5-minute freshness target is still met. This is still a Lambda architecture: the speed layer just becomes Pub/Sub → BigQuery live.
 
+**Update, 11 December:** this table counted free tiers and left out the App Engine webhook. At list price with no free tier, the air-only platform is about $20 a month, mostly the webhook (see `docs/cost-estimate.md`). The budget is now $120. The decision doesn't change: Dataflow would still add about $51 for nothing Brightwave needs.
+
 **Trade-off:** without Dataflow we can't transform events in flight (windowing, removing duplicates, enrichment). The late-flight check moves into a scheduled BigQuery query instead. If event volume or logic grows, we revisit this in a new ADR.

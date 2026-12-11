@@ -15,7 +15,7 @@ Impact: High means a broken promise to shippers (data seen by the wrong shipper,
 | A departing shipper's data survives somewhere past 30 days | High | Medium | Only made-up test data in dev and staging. Table snapshots and old archive versions expire after 30 days. Deleting a shipper follows one checklist: rows, archive folder, API key. | impact.md |
 | Recovering from a region loss takes longer than the estimated 2 hours | Medium | Medium | The recovery runbook is tested in staging once a quarter. A recovery nobody has tried is only a guess. | ADR 007 |
 | Events are lost while switching to the new shared table | High | Low | Old and new subscriptions run side by side for a week, and daily counts of distinct events must match before anything old is deleted. | migration-plan.md |
-| Spend creeps up: free tiers run out, or something is left running like my idle GKE node | Medium | Medium | Budget alert at 25 x $35, every resource labelled shared or per shipper, nothing always-on in the air path. | cost-estimate.md |
+| Spend creeps up: traffic grows faster than planned, or something is left running like my idle GKE node | Medium | Medium | Budget alert at $1,500 a month, every resource labelled shared or per shipper, nothing always-on in the air path. | cost-estimate.md |
 | A bad change reaches production at 3 a.m. | Medium | Medium | Production only changes through CI after approval, and every alert's runbook says how to roll back the last deploy. | ADR 011 |
 | Everything runs on Google managed services, so moving to another cloud later would be a rebuild | Low | Low | Accepted. The logic sits in SQL and small Python services, which move more easily than the infrastructure. | ADR 002, 003 |
 

@@ -6,7 +6,7 @@ Proposed
 Date: 2026-12-10
 
 ## Context
-Launch customer: Brightwave Electronics (SHP03). Freshness 5 minutes, $35 per shipper per month on average.
+Launch customer: Brightwave Electronics (SHP03). Freshness 5 minutes, $60 per shipper per month on average ($1,500 for all 25).
 
 The brief says each shipper can pull its own shipment status and carrier reliability through an authenticated API, only ever its own, and one shipper's heavy use must not slow down the others.
 
@@ -25,7 +25,7 @@ Serving from memory keeps BigQuery cost flat: one query a minute per instance, w
 This is marked "later" in the impact table. The ops view covers shippers until there are enough of them to want an API.
 
 ## Consequences
-- **Cost:** about $2 a month for Cloud Run at 25 shippers. API Gateway is free up to 2 million calls a month.
+- **Cost:** at list price, about $5 a month for Cloud Run and about $3 for API Gateway ($3 per million calls) at 25 shippers.
 - **Freshness:** status is at most a minute behind the table, plus the seconds the pipeline takes, inside 5 minutes.
 - **Complexity:** a small service to deploy and monitor, credentials to issue and revoke, and a CI test that a shipper's credential never returns another shipper's rows.
 - **What gets harder:** an availability promise now covers a public endpoint, so the API counts towards the 99.5%.

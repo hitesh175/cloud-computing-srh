@@ -23,7 +23,7 @@ Where both paths saw the same events, the two tables matched exactly. Brightwave
 We chose **a scheduled BigQuery query**, because at Brightwave's size Spark's cluster is overhead, and the replay was far too slow. The query is the same one Spark and the replay ran, so moving to Spark later is easy.
 
 ## Consequences
-- **Cost:** $0, inside BigQuery's free tier for storage and queries.
+- **Cost:** $0 inside BigQuery's free tier. At list price, 30 daily runs over a few MB cost under $0.10 a month.
 - **Freshness:** up to a day old, which is fine for a reliability trend.
 - **Complexity:** one SQL file and a schedule. No cluster, no job code.
 - **What gets harder:** if the archive grew to many GB a day, a single query would get slow and expensive, and Spark on Dataproc would become worth it again.

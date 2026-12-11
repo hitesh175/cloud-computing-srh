@@ -6,7 +6,7 @@ My version of the course's freight analytics platform, built in my own Google Cl
 |---|---|---|
 | Freshness | 5 minutes | [Session 7 measurements](docs/dataflow.md), freshness alert below |
 | Reliability | 98% on time on every lane | [docs/metrics.md](docs/metrics.md): all three lanes 100% |
-| Budget | $35 per month | [docs/cost-estimate.md](docs/cost-estimate.md), budget alert below |
+| Budget | $120 per month (was $35 until 11 December) | [docs/cost-estimate.md](docs/cost-estimate.md), budget alert below |
 
 ## Redesign for 25 shippers
 
@@ -31,11 +31,11 @@ flowchart LR
 
 The full design, with what I removed from the course reference and why, is in [docs/architecture/platform.md](docs/architecture/platform.md).
 
-In the workshops I also built the ocean side of the platform: Kafka on GKE, a Dataflow streaming pipeline and a Spark batch job on Dataproc. Brightwave doesn't need it, because it has no ocean shipments, and it would cost about $185 a month against a $35 budget ([cost estimate](docs/cost-estimate.md)). I keep it switched off, and document it below for ocean shippers.
+In the workshops I also built the ocean side of the platform: Kafka on GKE, a Dataflow streaming pipeline and a Spark batch job on Dataproc. Brightwave doesn't need it, because it has no ocean shipments, and it would cost about $277 a month at list price against a $120 budget ([cost estimate](docs/cost-estimate.md)). I keep it switched off, and document it below for ocean shippers.
 
 ## How I hear that it has stopped being fresh
 
-If air events stop being read, Cloud Monitoring emails me when the oldest unread event in the `air-events-dataflow` subscription is older than 3 minutes, two minutes before Brightwave's 5-minute freshness target breaks. A budget alert emails me at 50% and 90% of $35 a month, and when spend is on track to pass it. Both are in `sessions/10-production-readiness-and-project-lab/starter`. I tested the freshness alert: it fired when an unread test event reached 258 seconds.
+If air events stop being read, Cloud Monitoring emails me when the oldest unread event in the `air-events-dataflow` subscription is older than 3 minutes, two minutes before Brightwave's 5-minute freshness target breaks. A budget alert emails me at 50% and 90% of $120 a month, and when spend is on track to pass it. Both are in `sessions/10-production-readiness-and-project-lab/starter`. I tested the freshness alert: it fired when an unread test event reached 258 seconds.
 
 ## Deploy it from scratch
 

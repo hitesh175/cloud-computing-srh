@@ -6,7 +6,7 @@ Proposed
 Date: 2026-12-10
 
 ## Context
-Launch customer: Brightwave Electronics (SHP03), air only. Targets: freshness 5 minutes, 98% on time on every lane, and $35 a month, which the evolution brief turns into the average cost per shipper across 25 shippers.
+Launch customer: Brightwave Electronics (SHP03), air only. Targets: freshness 5 minutes, 98% on time on every lane, and $120 a month. For the redesign the average per shipper is $60, $1,500 a month for all 25.
 
 Today the platform has one shipper. Air events come in through the App Engine webhook, go to Pub/Sub, and a BigQuery subscription writes them into one events table. The reliability and exec views read from that table.
 

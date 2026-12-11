@@ -11,7 +11,7 @@ In session 9 I loaded my raw archive into Databricks Free Edition and refined it
 Brightwave's data is a few MB a month, its budget is $35 a month, and everything it needs (live table, views, reliability table, alert) already runs in BigQuery.
 
 ## Options considered
-1. **BigQuery only:** serverless, free at this size, already holds the live and batch tables.
+1. **BigQuery only:** serverless, a few dollars a month at this size even at list price, already holds the live and batch tables.
 2. **Databricks lakehouse:** Delta tables with history, notebooks and MLflow in one place. A second platform with its own compute, permissions and bill.
 3. **Both:** BigQuery for reporting, Databricks for model work.
 

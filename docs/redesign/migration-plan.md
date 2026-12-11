@@ -28,4 +28,4 @@ Phase 2, switching from the old table to the new one. If the new subscription st
 
 ## Cost while you migrate
 
-Old and new run side by side for about a week per phase, four weeks in total. Duplicated storage and the second subscription cost a few cents. Dev and staging add about $5 a month. The migration month costs under $10 more than normal, and nothing here needs a GKE node.
+Old and new run side by side for about a week per phase, four weeks in total. Duplicated storage and the second subscription cost a few cents. Dev and staging add about $10 a month. The migration month costs under $15 more than normal, and nothing here needs a GKE node.

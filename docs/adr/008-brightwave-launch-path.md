@@ -27,7 +27,7 @@ On call gets access only through Privileged Access Manager: time-limited, approv
 I push back on one point: an organisation admin in Google Cloud can always grant themselves access. Option 3 does not change that either. I tell Brightwave this and give them the audit log instead of a promise.
 
 ## Consequences
-- **Cost:** a few cents per launch. A query every minute for 48 hours is about 2,900 queries on a small table, inside BigQuery's free tier. Pub/Sub absorbs the 20x burst with no sizing.
+- **Cost:** a few cents per launch. A query every minute for 48 hours is about 2,900 queries at the 10 MB minimum, about 29 GB, roughly $0.20 at list price. Pub/Sub absorbs the 20x burst with no sizing.
 - **Freshness:** a launch delay reaches Brightwave in about 1 to 2 minutes, against the 2-minute target.
 - **Complexity:** a second topic, a dataset with its own permissions, a notifier, and a break-glass approval flow.
 - **What gets harder:** launch shipments are missing from the shared reliability views until launch day, so Brightwave's on-time numbers have to be merged after each launch.
