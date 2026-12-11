@@ -46,7 +46,7 @@ Duplicates: Pub/Sub delivered 401 messages but only 377 distinct events, so the 
 | Reliability, 98% on every lane | All three lanes 100% on time in October 2026: DXB to FRA 58 shipments, PVG to ORD 70, SIN to LHR 61. Average delays 0.7 to 1.8 hours. | `docs/metrics.md`. All four carriers were 100% on time. |
 | Budget, $35 a month | The air-only platform costs under $1 a month for a full month in production. The full workshop platform would cost about $185, mostly the GKE node and the Dataflow worker. | `docs/cost-estimate.md`. My real bill: €65.98 usage, €30.00 after free tier, almost all of it the ocean side. |
 
-Reliability isn't Brightwave's problem today. The weak spot was my own bill: the platform I ran in the course cost more than Brightwave would pay, and it took an idle node to make me cut it down.
+The weak spot was my own bill: the platform I ran in the course cost more than Brightwave would pay, and it took an idle node to make me cut it down.
 
 ## 5. The redesign
 
@@ -63,10 +63,10 @@ The evolution brief turns the platform into a product for 25 shippers. Brightwav
 
 The API waits until there are enough shippers to want one. I push back on one point: an organisation admin can always grant themselves access, so Brightwave gets the audit log rather than a promise that nobody can look.
 
-Where requirements pull against each other: deleting a shipper within 30 days against an archive I never changed, so the archive is split by shipper, and the benchmark against privacy, so some lanes show "not enough data" at first. The rest are in `docs/redesign/impact.md`.
+Two requirements pull against others: deletion within 30 days against the archive (split by shipper) and the benchmark against privacy (some lanes show "not enough data"). More in `impact.md`.
 
-Cost. At 25 shippers the redesign costs about $26 a month, about $1.05 per shipper, against the $35 average. Without free tiers it would be about $60, or $2.40 per shipper. The 26th shipper adds about $0.25 a month and an hour of Terraform work.
+Cost. At 25 shippers the redesign costs about $26 a month, about $1.05 per shipper, against the $35 average. The 26th shipper adds about $0.25 a month and an hour of Terraform work.
 
-Migration (`docs/redesign/migration-plan.md`). Five phases over about four weeks. The old path keeps running until the new one has matched it for a week (distinct `event_id` per day and lane, and on-time share). The riskiest step is the switch to the shared table: both subscriptions run side by side, the `air_events` view drops the duplicate copies, and rollback is pointing the views back at the old table.
+Migration (`docs/redesign/migration-plan.md`). Five phases, about four weeks. The old path keeps running until the new one has matched it for a week (distinct `event_id` per day and lane, and on-time share). The riskiest step is the switch to the shared table: both subscriptions run side by side, the `air_events` view drops the duplicate copies, and rollback is pointing the views back at the old table.
 
-I assumed new shippers send events by webhook or Pub/Sub, not Kafka, and that Brightwave flags launch shipments in advance.
+The biggest risk is the shared table: one wrong policy would expose every shipper, so policies change only through Terraform, tested in CI (all risks: `docs/redesign/risks.md`). I assumed new shippers send events by webhook, not Kafka.

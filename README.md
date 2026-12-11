@@ -72,7 +72,7 @@ gcloud compute instances list        # should be empty
 
 - [Report](docs/report.md)
 - ADRs: [001 Lambda architecture](docs/adr/001-processing-pattern.md) · [002 Pub/Sub, not Kafka](docs/adr/002-pubsub-not-kafka.md) · [003 BigQuery subscription, not Dataflow](docs/adr/003-bigquery-subscription-not-dataflow.md) · [004 Exec table in BigQuery](docs/adr/004-exec-table-in-bigquery.md) · [005 BigQuery, not a lakehouse](docs/adr/005-bigquery-not-lakehouse.md) · [006 One shared table for 25 shippers](docs/adr/006-multi-tenancy-shared-table.md) · [007 Staying up](docs/adr/007-staying-up-managed-services.md) · [008 Launch path](docs/adr/008-brightwave-launch-path.md) · [009 Shipper API](docs/adr/009-shipper-api.md) · [010 Benchmark rule](docs/adr/010-benchmark-threshold.md) · [011 Environments and CI](docs/adr/011-environments-and-pipeline.md)
-- Redesign: [v2 diagram](docs/architecture/v2.svg) · [Impact](docs/redesign/impact.md) · [Migration plan](docs/redesign/migration-plan.md)
+- Redesign: [v2 diagram](docs/architecture/v2.svg) · [Impact](docs/redesign/impact.md) · [Migration plan](docs/redesign/migration-plan.md) · [Risks](docs/redesign/risks.md)
 - [Architecture](docs/architecture/platform.md) · [Reliability per lane](docs/metrics.md) · [Cost estimate](docs/cost-estimate.md)
 - Workshop write-ups: [Kubernetes](docs/kubernetes.md) · [Kafka](docs/kafka.md) · [Pub/Sub](docs/pubsub.md) · [Dataflow](docs/dataflow.md) · [Lambda vs Kappa](docs/lambda-vs-kappa.md) · [Week 3 and the lakehouse](docs/week-3.md)
 
