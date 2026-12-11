@@ -26,5 +26,5 @@ We chose **Pub/Sub**, because Brightwave's volume is tiny and bursty, and an alw
 ## Consequences
 - **Cost:** under $0.01 a month for Pub/Sub, against about $125 for a Kafka node.
 - **Freshness:** events are in Pub/Sub within a second of the webhook call.
-- **Complexity:** nothing to patch or scale. Consumers must deduplicate on `event_id`.
+- **Complexity:** nothing to patch or scale. Whatever reads the events must drop duplicate copies by `event_id`.
 - **What gets harder:** replay only goes back as far as the subscription's retention, 7 days, not the whole history. Longer history has to come from the raw archive in Cloud Storage instead.

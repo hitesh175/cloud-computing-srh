@@ -18,7 +18,7 @@ The rule for every phase: the old path keeps running until the new one has match
 
 ## The riskiest step
 
-Phase 2, switching from the old table to the new one. If the new subscription starts late, events could land in only one table. That's why both subscriptions run side by side for a week. Duplicates during the overlap don't matter, because the dedupe view keeps one row per event_id (ADR 003). If anything doesn't match, the views go back to the old table in one change.
+Phase 2, switching from the old table to the new one. If the new subscription starts late, events could land in only one table. That's why both subscriptions run side by side for a week. Duplicates during the overlap don't matter, because the `air_events` view keeps one row per event_id (ADR 003). If anything doesn't match, the views go back to the old table in one change.
 
 ## The data
 

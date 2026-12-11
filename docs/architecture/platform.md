@@ -8,13 +8,13 @@ Legend: LIVE = must meet the 5-minute freshness target · BATCH = runs on a dail
 ```mermaid
 flowchart LR
   subgraph speed["Speed layer: LIVE (5-minute freshness)"]
-    events["Shipment events<br/>air flights · LIVE"] --> broker["Pub/Sub<br/>BigQuery subscription · LIVE"] --> bqlive["BigQuery live<br/>LIVE"] --> ops["Ops view<br/>LIVE"]
+    events["Shipment events<br/>air flights · LIVE"] --> ae["App Engine webhook<br/>checks each event · LIVE"] --> broker["Pub/Sub<br/>BigQuery subscription · LIVE"] --> bqlive["BigQuery live<br/>air_events_raw → air_events view<br/>one row per event · LIVE"] --> ops["Ops view<br/>LIVE"]
     bqlive --> alert["Late-flight alert<br/>scheduled query · ADDED · LIVE"]
     events -.-> kafka["Kafka<br/>REMOVED"]
     broker -.-> dataflow["Dataflow<br/>REMOVED (cost)"]
   end
   subgraph batch["Batch layer: BATCH (daily)"]
-    files["Rate, booking and<br/>schedule files · BATCH"] --> gcs["Cloud Storage<br/>BATCH"] --> bqcurated["BigQuery curated<br/>BATCH"] --> exec["Exec view<br/>delay per lane · BATCH"]
+    files["Rate, booking and<br/>schedule files · BATCH"] --> gcs["Cloud Storage<br/>BATCH"] --> bqcurated["BigQuery curated<br/>BATCH"] --> exec["Exec table<br/>scheduled query, daily · BATCH"]
     gcs -.-> dataproc["Dataproc<br/>REMOVED"]
   end
   classDef removed stroke-dasharray: 5 5,color:#999
@@ -27,10 +27,10 @@ flowchart LR
 
 | Box | Live or batch | Why |
 |---|---|---|
-| Shipment events → Pub/Sub → BigQuery live → Ops view | LIVE | A late flight before a launch day must be visible within 5 minutes |
+| Shipment events → App Engine → Pub/Sub → BigQuery live → Ops view | LIVE | A late flight before a launch day must be visible within 5 minutes |
 | Late-flight alert | LIVE | Ops must be told, not left to spot it on a dashboard |
 | Rate, booking and schedule files → Cloud Storage → BigQuery curated | BATCH | Carriers send rates daily, and bookings and schedules arrive as daily files |
-| Exec view (delay per lane) | BATCH | A monthly reliability trend doesn't need minute-level freshness |
+| Exec table (on-time share per carrier and day) | BATCH | A monthly reliability trend doesn't need minute-level freshness |
 
 ## Changes from the reference
 

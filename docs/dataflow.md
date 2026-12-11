@@ -4,7 +4,7 @@
 1. Read: ocean events come from Kafka on GKE, air events from the `air-events-dataflow` Pub/Sub subscription. Both streams are merged into one.
 2. Archive: every raw message, bad ones and duplicates included, is written as files to `gs://<project>-raw/events/`, grouped into 5-minute windows of arrival time. That's the lake copy, kept exactly as it came in.
 3. Parse: each message is turned into an event. Broken JSON, missing or empty required fields and unknown event types become `None` and are dropped, so one bad line can't stall the job.
-4. Dedupe: events are keyed by `event_id`, and any copy seen again within 10 minutes is dropped.
+4. Drop duplicates: events are keyed by `event_id`, and any copy seen again within 10 minutes is dropped.
 5. Event time: each event gets the timestamp of when it happened (`event_time`), not when it arrived.
 6. live_events: every good, unique event is written to BigQuery. The `live_status` view shows the latest event per shipment.
 7. Departures per port: `DEPARTED` events go into 5-minute fixed windows of event time and are counted per port. A window is written to `departures_by_port` only once the watermark has passed its end.
